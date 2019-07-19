@@ -1,6 +1,4 @@
-# Card Specification
-
-Our cards are specified using a custom tailored Groovy DSL syntax. 
+Cards are specified using a custom tailored Groovy DSL syntax. 
 
 ### Basic Pokemon
 
