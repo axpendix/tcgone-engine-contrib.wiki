@@ -2,7 +2,7 @@ Cards are specified using a custom tailored Groovy DSL syntax.
 
 ### Basic Pokemon
 
-```
+```java
 basic (this, hp:HP080, type:WATER, retreatCost:2) {
   weakness GRASS, X2
   resistance FIRE, MINUS20
@@ -23,12 +23,12 @@ basic (this, hp:HP080, type:WATER, retreatCost:2) {
 }
 ```
 ### Evolution Pokemon:
-```
+```java
 evolution (this, from: "...", ...) { // all other properties are same as basic
 }
 ```
 Example:
-```
+```java
 case DUSCLOPS_52:
 return evolution (this, from:"Duskull", hp:HP090, type:PSYCHIC, retreatCost:3) {
   weakness DARKNESS
@@ -58,7 +58,7 @@ return evolution (this, from:"Duskull", hp:HP090, type:PSYCHIC, retreatCost:3) {
 
 It starts with either `basicTrainer` or `supporter` or `itemCard`. 
 
-```
+```java
 supporter (this) {
   text "Card text"
   onPlay {
@@ -74,7 +74,7 @@ supporter (this) {
 
 They stay attached to a pokemon, so they work a bit differently. 
 
-```
+```java
 pokemonTool (this) {
   text "Card text"
   onPlay { reason->
@@ -92,7 +92,7 @@ pokemonTool (this) {
 
 ### Basic Energy
 
-```
+```java
 basicEnergy (this, GRASS)
 ````
 
@@ -102,7 +102,7 @@ Required closures: `onPlay`, `onRemoveFromPlay`
 Optional closures: `onMove`, `getEnergyTypesOverride`
 Example:
 
-```
+```java
 specialEnergy (this, [[C]]) {
   text "Prism Energy provides [C] Energy. If the Pokémon Prism Energy is attached to is a Basic Pokémon, Prism Energy provides every type of Energy but provides only 1 Energy at a time. (Doesn't count as a basic Energy card.)"
   onPlay {reason->
