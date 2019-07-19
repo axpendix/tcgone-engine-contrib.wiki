@@ -1,26 +1,6 @@
-Welcome to the tcgone-engine-contrib wiki!
+Dear developers, welcome to the tcgone-engine-contrib wiki!
 
-Hello developers!
-
-For the first time, I am starting accept contributions for card implementations. There is now a dedicated public git repository to host the card implementation code. Please read this guide carefully to learn how you can contribute card implementations. 
-
-# Guidelines
-
-Here is the stuff that you all need to know before you begin, please read them carefully.
-
-- We are using Groovy language to implement cards and their effects. It is a superset of Java, if you know Java than you'll easily get used to it. 
-- You'll see each expansion has its own enum class. Please scroll down and look at how card implementation is structured. 
-- Open sourcing the entire project is a really big thing for me. For now, you will only be able to test your changes remotely (not on your local machine). I plan to restructure and open source the entire game engine gradually.
-- Every time master branch is updated, the CI system will automatically build and deploy the code to https://dev.tcgone.net. It is a special UI that allows fast testing of code. Try it! 
-- Please join our discord server and #dev room, ask any questions regarding implementation in there: https://discord.gg/JZP2qzU
-- Licensing: We are using Apache License 2.0 for the source code. You confirm you accept the terms the moment you send any contribution to the repository. 
-
-### Instructions
-1. You'll need a gitlab.com account to do merge (pull) requests. Then, fork the repository: https://gitlab.com/tcgone/engine-card-impl 
-2. Do your changes under your repository and submit a merge request (pull request in github terms) to master, then ping me on discord or forum (for some reason gitlab doesn't send emails for unassigned merge requests). 
-3. I review your request and merge your changes to master. Please see and adhere to **Contribution Rules** below 
-4. After your changes are merged to `master`, go to <https://dev.tcgone.net> and test your changes.
-5. After you've merged several good standing commits, you'll be able to push directly to `master` branch, so no waiting for testing!
+You are encouraged to improve this wiki.
 
 # Card Specification
 
@@ -130,45 +110,47 @@ Example:
 
 ```
 specialEnergy (this, [[C]]) {
-	text "Prism Energy provides [C] Energy. If the Pokémon Prism Energy is attached to is a Basic Pokémon, Prism Energy provides every type of Energy but provides only 1 Energy at a time. (Doesn't count as a basic Energy card.)"
-	onPlay {reason->
-          // activation effects, self denotes the pokemon, reason is the activation reason of the card
-	}
-	onRemoveFromPlay {
-          // run when the card is being removed from the battleground, use it for unregistering delayed 
-	}
-	onMove {to->
-          // (optional) run when the card is being moved to a different pokemon. 
-          // use to adjust some effects or discard if needed. 
-	}
-	getEnergyTypesOverride {
-          // (optional) hard override for the provided energy types. 
-          // use it for energy cards whose energy output can dynamically change
-          // (such as prism energy only activates while it is attached to a basic pokemon)
-		if(self==null || self.evolution)
-			return [[C]]
-		else
-			return [[W, G, D, M, F, R, P, L, Y]]
-	}
+  text "Prism Energy provides [C] Energy. If the Pokémon Prism Energy is attached to is a Basic Pokémon, Prism Energy provides every type of Energy but provides only 1 Energy at a time. (Doesn't count as a basic Energy card.)"
+  onPlay {reason->
+     // activation effects, self denotes the pokemon, reason is the activation reason of the card
+  }
+  onRemoveFromPlay {
+     // run when the card is being removed from the battleground, use it for unregistering delayed 
+  }
+  onMove {to->
+    // (optional) run when the card is being moved to a different pokemon. 
+    // use to adjust some effects or discard if needed. 
+  }
+  getEnergyTypesOverride {
+    // (optional) hard override for the provided energy types. 
+    // use it for energy cards whose energy output can dynamically change
+    // (such as prism energy only activates while it is attached to a basic pokemon)
+    if(self==null || self.evolution)
+	return [[C] as Set]
+    else
+        return [[W, G, D, M, F, R, P, L, Y] as Set]
+  }
 };
 ```
 
 # In-Game Constructs
 
 ### Battleground
-It holds every aspect of the game and is unique for a game. All effects and cards are tied to this instance and it can be accessible by `bg`. 
+It holds every aspect of the game and is unique for a game. All effects and cards are tied to this instance and it can be accessible from anywhere by `bg`. 
 
-### [PokemonCardSet (PCS)](https://gitlab.com/tcgone/engine-card-impl/blob/master/src/tcgwars/logic/util/PokemonCardSet.java)
+### [PokemonCardSet](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/util/PokemonCardSet.java)
 
-This is the in-game Pokemon construct that holds information on card stack, damage, special conditions, abilities and the instance is saved/referenced in direct/delayed effects. 
+This is the in-game Pokemon construct that holds information on card stack, damage, special conditions, abilities and the instance is saved/referenced in direct/delayed effects. Denoted as `pcs` in short.
 
-### [PcsList](https://gitlab.com/tcgone/engine-card-impl/blob/master/src/tcgwars/logic/util/PcsList.groovy)
+### [PcsList](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/util/PcsList.groovy)
 
-A list of `PokemonCardSet` that has convenience methods for selection, etc. [`BenchSet`](https://gitlab.com/tcgone/engine-card-impl/blob/master/src/tcgwars/logic/util/BenchSet.java) is a specialized version of this.
+A list of `PokemonCardSet` that has convenience methods for selection, etc. 
+[`BenchSet`](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/util/BenchSet.java) is a subclass for player benches.
 
-### [CardList](https://gitlab.com/tcgone/engine-card-impl/blob/master/src/tcgwars/logic/util/CardList.groovy)
+### [CardList](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/util/CardList.groovy)
 
-Basically an array of cards, has some convenient methods.
+Basically an array of cards, has some convenient methods. 
+[`DeckCardList`](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/util/DeckCardList.groovy) is a subclass for player decks.
 
 # Engine Features
 
@@ -191,7 +173,7 @@ delayed {
 ```
 
 The given closure will be run every time after this event type. To stop this delayed effect, either call `unregister()` from inside, call `unregisterAfter turns` to set auto expire turn count, or assign this delayed effect to a variable then call `unregister()` method on it. You'll find examples in the code repository.
-[List of EffectTypes](https://gitlab.com/tcgone/engine-card-impl/blob/master/src/tcgwars/logic/effect/EffectType.java)
+[List of EffectTypes](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/effect/EffectType.java)
 
 To control the lifecycle manually, create the delayed effect like `def eff = delayed { ... }`. Then `eff.unregister()` to unregister it. 
 
@@ -199,7 +181,7 @@ The lifecycle will be auto managed if `delayedA` call was used *inside* an `abil
 
 ### Getter Effects
 
-Getter effects are basically modifying effects such as change weakness, retreat, energy type, pokemon type, list of playable moves, etc. [List of Getters](https://gitlab.com/tcgone/engine-card-impl/blob/master/src/tcgwars/logic/effect/EffectType.java#L95)
+Getter effects are basically modifying effects such as change weakness, retreat, energy type, pokemon type, list of playable moves, etc. [List of Getters](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/effect/EffectType.java#L95)
 
 ### User Input (Selections, Choices, Confirmations)
 
@@ -238,13 +220,14 @@ Abilities have special activation and deactivation flows, advanced stuff can be 
 
 ### Moves
 TODO
+
 ### Assertions & Checks
 
 Many trainer cards, moves and abilities need to be checked for some preconditions before they are allowed to run. Example: A Revive should not work when there's no space on bench or there are no pokemon in discard. The game rules specifically disallow playing cards for no effect, so we should block them from happening. 
 
-We use `assert` keyword to check effects: `assert condition : message(optional)` 
+We use `assert` keyword to check effects: `assert condition : message` (colon and message are optional)
 
-Example: `assert my.bench.notFull : "Bench is full"` asserts the bench to be not full, else it fails with "Bench is full" message.
+Example: `assert my.bench.notFull : "Bench is full"` asserts the bench to be not full, else the method will return from the current method while warning the player with the message "Bench is full".
 
 We put them in either `playRequirement` of trainers, or `attackRequirement` of moves, or `actionA` clauses of abilities. When an assert statement is fails, the player sees the a warning text with message (if there is some) and no code in the same closure will run afterwards. This is a very cool feature of the language. 
 
@@ -252,4 +235,4 @@ We put them in either `playRequirement` of trainers, or `attackRequirement` of m
 
 # Common Effects
 
-[TcgStatics](https://gitlab.com/tcgone/engine-card-impl/blob/master/src/tcgwars/logic/groovy/TcgStatics.groovy) has all the common effects that you need.
+[TcgStatics](https://github.com/axpendix/tcgone-engine-contrib/blob/master/src/tcgwars/logic/groovy/TcgStatics.groovy) class has many common effects in the game imported as static methods.
