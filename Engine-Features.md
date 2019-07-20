@@ -69,7 +69,8 @@ They are simply defined in the main section of Pokemon cards.
 ```java
 move "Call for Friend" {
   energyCost W, C
-  text "Flip a coin. If heads, you may search your deck for a Basic Pokémon with Misty in its name and put it onto your Bench. (You can't use this attack if your Bench is full.) Shuffle your deck afterward."
+  text "Flip a coin. If heads, you may search your deck for a Basic Pokémon with Misty in its name and put it onto " +
+    "your Bench. (You can't use this attack if your Bench is full.) Shuffle your deck afterward."
   attackRequirement { // optional clause to check whether the current situation permits the use of the attack or not
     // use assert statements inside to make sure some conditions hold, else the attack won't be allowed to be performed
     assert deck.notEmpty : "Deck is empty"
