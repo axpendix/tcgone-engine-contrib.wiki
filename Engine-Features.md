@@ -85,6 +85,8 @@ move "Call for Friend" {
     }
   }
 }
+```
+
 ### Assertions & Checks
 
 Many trainer cards, moves and abilities need to be checked for some preconditions before they are allowed to run. Example: A Revive should not work when there's no space on bench or there are no pokemon in discard. The game rules specifically disallow playing cards for no effect, so we should block them from happening. 
