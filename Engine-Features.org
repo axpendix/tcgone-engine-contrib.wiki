@@ -4,7 +4,7 @@ An effect can either be direct or delayed. Direct effects (like switch, apply sp
 
 ```
 delayed {
-  before APPLY_ATTACk_DAMAGES, {
+  before APPLY_ATTACK_DAMAGES, {
     // increase damage
   }
   after EVOLVE, self, {unregister()} //after this pokemon is evolved, unregister this effect
@@ -63,8 +63,28 @@ Since the abilities in the older times are named differently, we use `bwAbility`
 Abilities have special activation and deactivation flows, advanced stuff can be done by intercepting these points. Use `onActivate` and `onDeactivate` closures, respectively. 
 
 ### Moves
-TODO
 
+They are simply defined in the main section of Pokemon cards.
+
+```java
+move "Call for Friend" {
+  energyCost W, C
+  text "Flip a coin. If heads, you may search your deck for a Basic Pokémon with Misty in its name and put it onto your Bench. (You can't use this attack if your Bench is full.) Shuffle your deck afterward."
+  attackRequirement { // optional clause to check whether the current situation permits the use of the attack or not
+    // use assert statements inside to make sure some conditions hold, else the attack won't be allowed to be performed
+    assert deck.notEmpty : "Deck is empty"
+    assert bench.notFull : "Bench is full"
+  }
+  onAttack { // this is the main clause to run during the attack
+    flip {
+      deck.search({ it.name.contains("Misty") && it.cardTypes.is(BASIC) }).each {
+        deck.remove(it)
+        benchPCS(it)
+      }
+      shuffleDeck()
+    }
+  }
+}
 ### Assertions & Checks
 
 Many trainer cards, moves and abilities need to be checked for some preconditions before they are allowed to run. Example: A Revive should not work when there's no space on bench or there are no pokemon in discard. The game rules specifically disallow playing cards for no effect, so we should block them from happening. 
