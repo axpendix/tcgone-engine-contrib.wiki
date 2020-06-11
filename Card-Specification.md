@@ -100,11 +100,13 @@ basicEnergy (this, GRASS)
 
 Required closures: `onPlay`, `onRemoveFromPlay` 
 Optional closures: `onMove`, `getEnergyTypesOverride`
+Optional list: `typeImagesOverride`
 Example:
 
 ```java
 specialEnergy (this, [[C]]) {
   text "Prism Energy provides [C] Energy. If the Pokémon Prism Energy is attached to is a Basic Pokémon, Prism Energy provides every type of Energy but provides only 1 Energy at a time. (Doesn't count as a basic Energy card.)"
+  typeImagesOverride = (self==null || self.evolution) ? [C] : [RAINBOW] // (optional) Override the displayed type images
   onPlay {reason->
      // activation effects, self denotes the pokemon, reason is the activation reason of the card
   }
@@ -114,6 +116,10 @@ specialEnergy (this, [[C]]) {
   onMove {to->
     // (optional) run when the card is being moved to a different pokemon. 
     // use to adjust some effects or discard if needed. 
+  }
+  allowAttach {to->
+    // (optional) run when attempting to attach to a pokemon.
+    // use to only allow attachments if certain conditions are met.
   }
   getEnergyTypesOverride {
     // (optional) hard override for the provided energy types. 
