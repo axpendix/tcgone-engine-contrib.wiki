@@ -106,8 +106,7 @@ Example:
 ```java
 specialEnergy (this, [[C]]) {
   text "Prism Energy provides [C] Energy. If the Pokémon Prism Energy is attached to is a Basic Pokémon, Prism Energy provides every type of Energy but provides only 1 Energy at a time. (Doesn't count as a basic Energy card.)"
-  // (optional) You can override the displayed type images when this card is attached to a Pokémon
-  typeImagesOverride = [C] 
+  typeImagesOverride = (self==null || self.evolution) ? [C] : [RAINBOW] // (optional) Override the displayed type images
   onPlay {reason->
      // activation effects, self denotes the pokemon, reason is the activation reason of the card
   }
@@ -126,17 +125,10 @@ specialEnergy (this, [[C]]) {
     // (optional) hard override for the provided energy types. 
     // use it for energy cards whose energy output can dynamically change
     // (such as prism energy only activates while it is attached to a basic pokemon)
-    if(self==null || self.evolution) {
-       // (optional) You can also change the type images override conditionally when
-       // you are setting the provided types override by using the owner property of
-       // a Groovy closure
-       owner.typeImagesOverride = [C]
+    if(self==null || self.evolution)
 	return [[C] as Set]
-    }
-    else {
-        owner.typeImagesOverride = [RAINBOW]
+    else
         return [[W, G, D, M, F, R, P, L, Y] as Set]
-    }
   }
 };
 ```
